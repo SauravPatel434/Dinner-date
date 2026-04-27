@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Special Evening</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* --- DISPLAY MODES --- */
+  body[data-mode="password"] #editor-ui, body[data-mode="password"] #cover-ui, body[data-mode="password"] #proposal-ui, body[data-mode="password"] .hearts-container, body[data-mode="password"] .grain { display: none !important; }
+  body[data-mode="editor"] #cover-ui, body[data-mode="editor"] #proposal-ui, body[data-mode="editor"] .hearts-container, body[data-mode="editor"] .grain, body[data-mode="editor"] #password-ui { display: none !important; }
+  body[data-mode="cover"] #editor-ui, body[data-mode="cover"] #proposal-ui, body[data-mode="cover"] .hearts-container, body[data-mode="cover"] .grain, body[data-mode="cover"] #password-ui { display: none !important; }
+  body[data-mode="proposal"] #editor-ui, body[data-mode="proposal"] #cover-ui, body[data-mode="proposal"] #password-ui { display: none !important; }
+
+  /* --- PASSWORD SCREEN --- */
+  #password-ui {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #ffc2d1 0%, #ffb3c6 100%);
+  }
+  .password-box {
+    background: white; padding: 50px 40px; border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(214,51,108,0.2); text-align: center;
+    max-width: 400px; width: 90%;
+  }
+  .password-box h2 {
+    font-family: 'Cormorant Garamond', serif; font-size: 2.2rem;
+    color: #d6336c; margin-bottom: 10px;
+  }
+  .password-box p { font-size: 14px; color: #888; margin-bottom: 30px; }
+  .password-box input {
+    width: 100%; padding: 14px; border: 1px solid #ffc2d1; border-radius: 8px;
+    font-size: 16px; font-family: inherit; text-align: center;
+    letter-spacing: 4px; margin-bottom: 16px; outline: none;
+  }
+  .password-box input:focus { border-color: #d6336c; }
+  .password-box button {
+    width: 100%; padding: 14px; background: #d6336c; color: white;
+    border: none; border-radius: 8px; font-size: 16px; font-family: inherit;
+    font-weight: 500; cursor: pointer; transition: 0.2s;
+  }
+  .password-box button:hover { background: #e63946; }
+  .password-error {
+    color: #e63946; font-size: 13px; margin-top: 10px;
+    display: none;
+  }
+
+  /* --- EDITOR UI --- */
+  #editor-ui {
+    background: #fdfbfb; padding: 40px 20px; color: #333; min-height: 100vh;
+  }
+  .editor-container {
+    max-width: 600px; margin: 0 auto; background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  }
+  .editor-container h2 { margin-bottom: 10px; color: #d6336c; font-weight: 500; font-size: 28px; }
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 14px; margin-bottom: 8px; color: #555; font-weight: 500;}
+  .form-group input[type="text"], .form-group textarea { width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 6px; font-family: inherit; font-size: 15px; }
+  .form-group textarea { resize: vertical; min-height: 100px; }
+  .form-group input[type="file"] { width: 100%; padding: 10px; font-size: 14px; border: 1px dashed #d6336c; border-radius: 6px; background: #fff0f3; cursor: pointer; }
+  .btn-generate { 
+    display: block; width: 100%; padding: 16px; background: #d6336c; color: white; border: none; border-radius: 8px; 
+    font-size: 18px; font-weight: 500; cursor: pointer; margin-top: 30px; transition: 0.2s; box-shadow: 0 4px 15px rgba(214, 51, 108, 0.2);
+  }
+  .btn-generate:hover { background: #e63946; transform: translateY(-2px); }
+
+  /* --- COVER UI --- */
+  #cover-ui {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #ffc2d1 0%, #ffb3c6 100%);
+    position: relative; overflow: hidden;
+  }
+  .envelope-wrapper {
+    position: relative;
+    z-index: 10;
+    transition: all 0.8s ease-in-out;
+  }
+  .envelope {
+    background: white; padding: 50px 40px; border-radius: 16px;
+    box-shadow: 0 15px 35px rgba(214, 51, 108, 0.2);
+    text-align: center; max-width: 90%; width: 450px;
+    border: 2px solid #fff0f3;
+  }
+  .envelope::before {
+    content: '';
+    position: absolute;
+    top: -20px; left: 50%; transform: translateX(-50%);
+    width: 60px; height: 60px; background: #d6336c;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(214, 51, 108, 0.3);
+    z-index: 20;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white' width='30' height='30'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: center;
+  }
+  .envelope h2 { color: #d6336c; font-family: 'Cormorant Garamond', serif; font-size: 3rem; margin-bottom: 40px; line-height: 1.1; }
+  .envelope .buttons { display: flex; justify-content: center; gap: 20px; position: relative; min-height: 60px; }
+  .envelope button {
+    padding: 14px 40px; font-size: 1.3rem; border: none; border-radius: 30px; cursor: pointer; font-family: inherit; font-weight: 500; z-index: 50;
+  }
+  #btn-yes { background: #d6336c; color: white; box-shadow: 0 4px 15px rgba(214, 51, 108, 0.4); transition: transform 0.2s, background 0.2s; }
+  #btn-yes:hover { background: #e63946; transform: scale(1.05); }
+  #btn-no { background: #fff0f3; color: #d6336c; position: relative; transition: all 0.4s cubic-bezier(0.25, 1, 0.5, 1); }
+
+  .fade-out { opacity: 0; transform: scale(0.9) translateY(-50px); pointer-events: none; }
+
+  /* --- PROPOSAL UI --- */
+  #proposal-ui {
+    background: linear-gradient(135deg, #fff0f3 0%, #ffe6ea 100%);
+    color: #4a0e1c;
+    min-height: 100vh;
+    opacity: 0; transition: opacity 1.5s ease-in;
+  }
+  body[data-mode="proposal"] #proposal-ui { opacity: 1; }
+
+  .hearts-container {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .heart {
+    position: absolute; bottom: -10%; width: 15px; height: 15px;
+    background: var(--heart-color, #ff4d4d); transform: rotate(-45deg);
+    animation: floatUp 10s infinite ease-in; opacity: 0.6;
+  }
+  .heart::before, .heart::after {
+    content: ''; position: absolute; width: 15px; height: 15px; 
+    background: var(--heart-color, #ff4d4d); border-radius: 50%;
+  }
+  .heart::before { top: -7.5px; left: 0; }
+  .heart::after { top: 0; left: 7.5px; }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(-45deg) scale(0.8); opacity: 0; }
+    20% { opacity: 0.6; }
+    100% { transform: translateY(-120vh) rotate(-45deg) scale(1.5); opacity: 0; }
+  }
+
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.2;
+  }
+
+  .page { position: relative; z-index: 1; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 2rem; position: relative;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(255, 102, 153, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .tag {
+    font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+    color: #d6336c; margin-bottom: 2.5rem; opacity: 0; animation: fadeUp 1s 0.3s forwards;
+  }
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 300; line-height: 1.05; letter-spacing: -0.01em; color: #800020;
+    opacity: 0; animation: fadeUp 1s 0.6s forwards;
+  }
+  .hero h1 em { font-style: italic; color: #e63946; }
+  .hero-sub {
+    font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #9d0208; margin-top: 2rem;
+    opacity: 0; animation: fadeUp 1s 0.9s forwards;
+  }
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: #6a040f; font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    opacity: 0; animation: fadeUp 1s 1.4s forwards;
+  }
+  .scroll-hint::after {
+    content: ''; width: 1px; height: 40px; background: linear-gradient(to bottom, #d6336c, transparent); display: block;
+  }
+
+  /* DIVIDER */
+  .divider { display: flex; align-items: center; gap: 1.5rem; padding: 0 2rem; margin: 0 auto; max-width: 700px; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, transparent, #ffb3c6); }
+  .divider::after { background: linear-gradient(to left, transparent, #ffb3c6); }
+  .divider span { font-size: 18px; color: #e63946; }
+
+  section { padding: 80px 2rem; max-width: 700px; margin: 0 auto; }
+  .section-label { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; color: #d6336c; margin-bottom: 1.5rem; }
+
+  /* LETTER */
+  .letter { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.1rem, 2.5vw, 1.35rem); line-height: 1.85; color: #590d22; font-weight: 300; white-space: pre-line; }
+  .letter em { font-style: italic; color: #e63946; }
+
+  /* PHOTOS */
+  .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .photo-slot {
+    aspect-ratio: 3/4; background: #ffe6ea; border: 1px solid #ffb3c6; border-radius: 4px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    color: #800020; position: relative; overflow: hidden;
+  }
+  .photo-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-slot:nth-child(2) { margin-top: 28px; }
+  .photo-slot:nth-child(3) { margin-top: -28px; }
+  .photo-slot svg { width: 28px; height: 28px; opacity: 0.6; color: #d6336c; }
+
+  /* TIMELINE */
+  .timeline { position: relative; }
+  .timeline::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 1px; background: linear-gradient(to bottom, #e63946, #ffb3c6); }
+  .timeline-item { padding-left: 36px; margin-bottom: 2.5rem; position: relative; }
+  .timeline-item::before { content: ''; position: absolute; left: 0; top: 8px; width: 13px; height: 13px; border: 1px solid #e63946; border-radius: 50%; background: #fff0f3; }
+  .timeline-date { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #d6336c; margin-bottom: 6px; }
+  .timeline-text { font-family: 'Cormorant Garamond', serif; font-size: 1.15rem; color: #590d22; line-height: 1.6; }
+
+  /* DINNER CARD */
+  .dinner-card {
+    border: 1px solid #ffb3c6; padding: 2.5rem; position: relative; background: #fff5f7; box-shadow: 0 4px 15px rgba(255, 179, 198, 0.2);
+  }
+  .dinner-card::before { content: ''; position: absolute; inset: 6px; border: 1px solid #ffc2d1; pointer-events: none; }
+  .dinner-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.25rem 0; border-bottom: 1px solid #ffc2d1; }
+  .dinner-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .dinner-key { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #d6336c; }
+  .dinner-val { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: #800020; text-align: right; }
+  .dinner-val em { color: #e63946; font-style: italic; }
+
+  footer { text-align: center; padding: 60px 2rem 80px; font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-style: italic; color: #d6336c; line-height: 1.8; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body data-mode="password">
+
+<!-- =================== PASSWORD SCREEN =================== -->
+<div id="password-ui">
+  <div class="password-box">
+    <h2>💌 Proposal Generator</h2>
+    <p>This tool is only for the sender.<br>Enter your password to continue.</p>
+    <input type="password" id="password-input" placeholder="Enter password" onkeydown="if(event.key==='Enter') checkPassword()">
+    <button onclick="checkPassword()">Unlock</button>
+    <p class="password-error" id="password-error">Wrong password. Try again.</p>
+  </div>
+</div>
+
+<!-- =================== EDITOR MODE =================== -->
+<div id="editor-ui">
+  <div class="editor-container">
+    <h2>Proposal Generator ✨</h2>
+    <p style="margin-bottom: 30px; color: #666; font-size: 15px; line-height: 1.5;">Fill out this form and upload up to 4 photos from your device. When you are done, click Generate. A custom HTML file will be downloaded instantly, which you can send to her!</p>
+    
+    <div class="form-group">
+      <label>Her Name</label>
+      <input type="text" id="in-her-name" placeholder="e.g. Alice" value="Beautiful">
+    </div>
+    <div class="form-group">
+      <label>Your Name</label>
+      <input type="text" id="in-your-name" placeholder="e.g. Bob" value="Yours Truly">
+    </div>
+    <div class="form-group">
+      <label>The Letter (Write your heart out)</label>
+      <textarea id="in-letter" placeholder="Write something romantic...">From the moment you walked into my life, everything changed. You brought color to my grey skies and a melody to my quiet heart.
+
+Every smile you share, every laugh that escapes your lips, makes me fall deeper in love with you. Tonight is not just an evening together; it is a celebration of us.
+
+I want to hold your hand through all of life's seasons. You are my dream come true, my safe place, and my greatest adventure.</textarea>
+    </div>
+    <div class="form-group">
+      <label>Venue / Location</label>
+      <input type="text" id="in-venue" placeholder="e.g. The Romantic Bistro" value="Surprise Location">
+    </div>
+    <div class="form-group">
+      <label>Date</label>
+      <input type="text" id="in-date" placeholder="e.g. 14th February" value="Very Soon">
+    </div>
+    <div class="form-group">
+      <label>Time</label>
+      <input type="text" id="in-time" placeholder="e.g. 7:30 PM" value="7:30 PM">
+    </div>
+
+    <hr style="margin: 30px 0; border: none; border-top: 1px solid #eaeaea;">
+    <h3 style="margin-bottom: 15px; color: #d6336c; font-weight: 500;">Upload Photos</h3>
+    <p style="font-size: 13px; color: #888; margin-bottom: 15px;">Select up to 4 photos. They will be embedded securely into your final file.</p>
+    
+    <div class="form-group">
+      <label>Photo 1</label><input type="file" id="in-p1" accept="image/*">
+    </div>
+    <div class="form-group">
+      <label>Photo 2</label><input type="file" id="in-p2" accept="image/*">
+    </div>
+    <div class="form-group">
+      <label>Photo 3</label><input type="file" id="in-p3" accept="image/*">
+    </div>
+    <div class="form-group">
+      <label>Photo 4</label><input type="file" id="in-p4" accept="image/*">
+    </div>
+
+    <button class="btn-generate" onclick="generateProposal()">Save & Preview Proposal</button>
+  </div>
+</div>
+
+<!-- =================== COVER MODE =================== -->
+<div id="cover-ui">
+  <div class="envelope-wrapper" id="envelope-wrapper">
+    <div class="envelope">
+      <h2>Will you go on a date with me?</h2>
+      <div class="buttons">
+        <button id="btn-yes">Yes</button>
+        <button id="btn-no">No</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PROPOSAL MODE =================== -->
+<div class="grain"></div>
+<div class="hearts-container"></div>
+<div id="proposal-ui">
+  <div class="page">
+    <div class="hero">
+      <p class="tag">An invitation for</p>
+      <h1><span id="target-her-name">Her Name</span><br><em>&amp; <span id="target-your-name">Your Name</span></em></h1>
+      <p class="hero-sub">A night I have been waiting to share with you</p>
+      <div class="scroll-hint">scroll</div>
+    </div>
+
+    <div class="divider reveal"><span>&#10084;</span></div>
+
+    <section class="reveal">
+      <p class="section-label">A letter for you</p>
+      <div class="letter">
+        <p>My dearest <em id="target-her-name-letter">Beautiful</em>,</p><br>
+        <span id="target-letter-content">
+          Letter content goes here.
+        </span><br><br>
+        <p style="color:#e63946; font-style:italic;">— <span id="target-your-name-letter">Your Name</span></p>
+      </div>
+    </section>
+
+    <div class="divider reveal"><span>&#10084;</span></div>
+
+    <section class="reveal">
+      <p class="section-label">Us, over time</p>
+      <div class="photo-grid">
+        <div class="photo-slot" id="slot-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </div>
+        <div class="photo-slot" id="slot-2">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </div>
+        <div class="photo-slot" id="slot-3">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </div>
+        <div class="photo-slot" id="slot-4">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider reveal"><span>&#10084;</span></div>
+
+    <section class="reveal">
+      <p class="section-label">How we got here</p>
+      <div class="timeline">
+        <div class="timeline-item">
+          <p class="timeline-date">The Beginning</p>
+          <p class="timeline-text">The day we first met — and nothing was quite the same after.</p>
+        </div>
+        <div class="timeline-item">
+          <p class="timeline-date">The Sparks</p>
+          <p class="timeline-text">Our first real conversation. I knew then you were different.</p>
+        </div>
+        <div class="timeline-item">
+          <p class="timeline-date">The Realization</p>
+          <p class="timeline-text">The moment I realised I did not want to be anywhere you were not.</p>
+        </div>
+        <div class="timeline-item">
+          <p class="timeline-date">Tonight</p>
+          <p class="timeline-text">The night I ask you something I should have asked long ago.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider reveal"><span>&#10084;</span></div>
+
+    <section class="reveal">
+      <p class="section-label">This evening</p>
+      <div class="dinner-card">
+        <div class="dinner-row">
+          <span class="dinner-key">Venue</span>
+          <span class="dinner-val"><em id="target-venue">Romantic Restaurant, Love Street</em></span>
+        </div>
+        <div class="dinner-row">
+          <span class="dinner-key">Date</span>
+          <span class="dinner-val" id="target-date">14th February</span>
+        </div>
+        <div class="dinner-row">
+          <span class="dinner-key">Time</span>
+          <span class="dinner-val" id="target-time">7:30 PM</span>
+        </div>
+        <div class="dinner-row">
+          <span class="dinner-key">Reserved for</span>
+          <span class="dinner-val"><span id="target-her-name-reserve">Her</span> &amp; <span id="target-your-name-reserve">You</span></span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      "I have loved you in a thousand lifetimes<br>and I will find you in a thousand more."
+    </footer>
+  </div>
+</div>
+
+<!-- =================== SCRIPTS =================== -->
+<script>
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbwsLZ2YbjM4MTuk-TJN5LcJQDM9GcIMYtBJDDLGI9ZZ0Wv0Ptweh3cNqt93qYZS3z7e/exec";
+  const CORRECT_PASSWORD = "love123"; // ← Change this to your own password
+
+  // -------------------------------------------------------
+  // STARTUP — decide: sender or receiver?
+  // If data exists in Google Sheet → receiver (show cover)
+  // If no data → show password screen for sender
+  // -------------------------------------------------------
+  async function startup() {
+    try {
+      const res = await fetch(SHEET_URL);
+      const data = await res.json();
+      if (data.status === "ok") {
+        // Data exists — this is the receiver
+        fillProposalUI(data);
+        document.body.setAttribute('data-mode', 'cover');
+      } else {
+        // No data yet — show password screen for sender
+        document.body.setAttribute('data-mode', 'password');
+      }
+    } catch (err) {
+      // If fetch fails, default to password screen
+      document.body.setAttribute('data-mode', 'password');
+    }
+  }
+
+  // Fill proposal UI with data from sheet
+  function fillProposalUI(data) {
+    document.getElementById('target-her-name').innerText = data.herName || '';
+    document.getElementById('target-her-name-letter').innerText = data.herName || '';
+    document.getElementById('target-her-name-reserve').innerText = data.herName || '';
+    document.getElementById('target-your-name').innerText = data.yourName || '';
+    document.getElementById('target-your-name-letter').innerText = data.yourName || '';
+    document.getElementById('target-your-name-reserve').innerText = data.yourName || '';
+    document.getElementById('target-letter-content').innerText = data.letter || '';
+    document.getElementById('target-venue').innerText = data.venue || '';
+    document.getElementById('target-date').innerText = data.date || '';
+    document.getElementById('target-time').innerText = data.time || '';
+  }
+
+  // -------------------------------------------------------
+  // PASSWORD CHECK
+  // -------------------------------------------------------
+  function checkPassword() {
+    const input = document.getElementById('password-input').value;
+    const error = document.getElementById('password-error');
+    if (input === CORRECT_PASSWORD) {
+      document.body.setAttribute('data-mode', 'editor');
+    } else {
+      error.style.display = 'block';
+      document.getElementById('password-input').value = '';
+      document.getElementById('password-input').focus();
+    }
+  }
+
+  // -------------------------------------------------------
+  // FILE READING UTIL
+  // -------------------------------------------------------
+  function readImageToBase64(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve(null);
+      const reader = new FileReader();
+      reader.onload = (e) => resolve(e.target.result);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // -------------------------------------------------------
+  // SENDER — save to Google Sheet
+  // -------------------------------------------------------
+  async function generateProposal() {
+    try {
+      const btn = document.querySelector('.btn-generate');
+      btn.innerText = "Saving... Please Wait";
+      btn.style.opacity = 0.7;
+      btn.disabled = true;
+
+      const herName  = document.getElementById('in-her-name').value  || "Beautiful";
+      const yourName = document.getElementById('in-your-name').value || "Yours Truly";
+      const letterText = document.getElementById('in-letter').value  || "I love you.";
+      const venue    = document.getElementById('in-venue').value     || "Secret Location";
+      const date     = document.getElementById('in-date').value      || "Soon";
+      const time     = document.getElementById('in-time').value      || "7:00 PM";
+
+      // Save to Google Sheets
+      await fetch(SHEET_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ herName, yourName, letter: letterText, venue, date, time })
+      });
+
+      // Fill proposal UI for sender preview
+      fillProposalUI({ herName, yourName, letter: letterText, venue, date, time });
+
+      // Process images (local preview only)
+      const files = [
+        document.getElementById('in-p1').files[0],
+        document.getElementById('in-p2').files[0],
+        document.getElementById('in-p3').files[0],
+        document.getElementById('in-p4').files[0]
+      ];
+      for (let i = 0; i < 4; i++) {
+        let b64 = await readImageToBase64(files[i]);
+        if (b64) document.getElementById(`slot-${i+1}`).innerHTML = `<img src="${b64}" alt="us">`;
+      }
+
+      btn.innerText = "✓ Saved! Sharing link is ready.";
+      btn.style.background = "#2d6a4f";
+      btn.style.opacity = 1;
+
+      setTimeout(() => {
+        document.body.setAttribute('data-mode', 'cover');
+      }, 1200);
+
+    } catch (err) {
+      const btn = document.querySelector('.btn-generate');
+      btn.innerText = "Something went wrong. Try again.";
+      btn.style.opacity = 1;
+      btn.disabled = false;
+    }
+  }
+
+  // -------------------------------------------------------
+  // COVER PAGE — Yes / No buttons
+  // -------------------------------------------------------
+  const btnNo  = document.getElementById('btn-no');
+  const btnYes = document.getElementById('btn-yes');
+
+  function dodgeButton(e) {
+    if (document.body.getAttribute('data-mode') !== 'cover') return;
+    if (e) e.preventDefault();
+    const x = Math.random() * (window.innerWidth  - btnNo.offsetWidth  - 50);
+    const y = Math.random() * (window.innerHeight - btnNo.offsetHeight - 50);
+    btnNo.style.position = 'fixed';
+    btnNo.style.left = `${Math.max(20, x)}px`;
+    btnNo.style.top  = `${Math.max(20, y)}px`;
+  }
+
+  btnNo.addEventListener('mouseover',   dodgeButton);
+  btnNo.addEventListener('touchstart',  dodgeButton);
+  btnNo.addEventListener('click',       dodgeButton);
+
+  btnYes.addEventListener('click', () => {
+    document.getElementById('envelope-wrapper').classList.add('fade-out');
+    setTimeout(() => {
+      document.body.setAttribute('data-mode', 'proposal');
+      initProposalEffects();
+      window.scrollTo(0, 0);
+    }, 800);
+  });
+
+  // -------------------------------------------------------
+  // PROPOSAL EFFECTS — hearts + scroll reveal
+  // -------------------------------------------------------
+  function initProposalEffects() {
+    const reveals = document.querySelectorAll('.reveal');
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => obs.observe(el));
+
+    const heartsContainer = document.querySelector('.hearts-container');
+    heartsContainer.innerHTML = '';
+    const colors = ['#ff4d4d', '#ffb3c6', '#ff1a1a', '#e6005c'];
+    for (let i = 0; i < 35; i++) {
+      let heart = document.createElement('div');
+      heart.className = 'heart';
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDuration = (Math.random() * 10 + 8) + 's';
+      heart.style.animationDelay    = (Math.random() * 5) + 's';
+      heart.style.setProperty('--heart-color', colors[Math.floor(Math.random() * colors.length)]);
+      heartsContainer.appendChild(heart);
+    }
+  }
+
+  // -------------------------------------------------------
+  // INIT
+  // -------------------------------------------------------
+  startup();
+</script>
+</body>
+</html>
